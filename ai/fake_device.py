@@ -59,6 +59,8 @@ def main():
 
 
 def show(data: bytes, t: float):
+    if len(data) == 5 and data[1] == 0xFE:                # PC 하트비트(살아 있음 신호)는 표시하지 않음
+        return
     ok = len(data) == 5 and data[0] == 0xAA and (data[0] ^ data[1] ^ data[2] ^ data[3]) == data[4]
     if ok:
         lab = LABELS.get(data[1], {"name": "?", "ko": "?"})

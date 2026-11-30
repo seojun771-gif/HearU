@@ -7,3 +7,4 @@ joblib
 sounddevice
 pyserial
 av
+torch          # CNN(train_cnn.py, cnn.py). CPU 버전: pip install torch --index-url https://download.pytorch.org/whl/cpu

@@ -45,6 +45,7 @@ Python AI 서비스  · 버퍼 수신 · 전처리/특징 추출 · 분류 · �
 | 영역 | 담당 기능 | 상태 |
 |---|---|---|
 | FPGA (보드: **EPS23**) | I2S 입력, 소리 구간 검출, UART, LED·진동·OLED | 별도 개발 |
+| 장치 OLED (`device/`) | ESP32 + INMP441: 소리를 PC로 전송, AI 판단 결과를 OLED에 표시 | 펌웨어 작성 (보드 시험 전, [docs/DEVICE_OLED.md](docs/DEVICE_OLED.md)) |
 | AI (`ai/`) | 전처리, 특징 추출, 분류, 신뢰도·성능 평가 | **MVP 구현** |
 | 백엔드 (`backend/`) | 실시간 결과 중계, 기록 저장, 설정 API | 초기 버전 ([docs/APP.md](docs/APP.md)) |
 | 앱 (`app/`) | 알림 표시, 기록 조회, 감지 설정, 연결 상태 | 초기 버전 (PWA) |
@@ -77,6 +78,7 @@ WAV/PCM → 길이 맞춤 → 피크 정규화 → MFCC(40) → mean·std + delt
 | `ai/train.py` | 학습, 평가(클래스별 P/R/F1, 혼동행렬), `model.joblib` 저장 |
 | `ai/features.py` | 기준 모델 특징 추출: MFCC 120 + 주파수 변화 10 + 소리 크기 변화 6 (계산 방법은 [docs/FEATURES.md](docs/FEATURES.md)) |
 | `ai/train_features.py` | 위 특징으로 MLP 학습, 5겹 교차검증, 특징 조합 비교, `models/<이름>.joblib`·`results/<이름>.md` 저장 |
+| `ai/cnn.py`, `ai/train_cnn.py` | 로그 멜 스펙트로그램(64x94) + 작은 CNN 학습·평가, MLP와 비교표 → [docs/CNN_VS_MLP.md](docs/CNN_VS_MLP.md). **실시간 기본 모델** |
 | `ai/results/` | 학습 결과 표 (조합별·종류별·녹음 조건별 성능, 혼동행렬, 틀린 파일) |
 | `ai/record_laptop.py` | 노트북 마이크로 비교 녹음 (ESP32 비교 녹음과 같은 조건 30cm/2m/TV, 16kHz 5초) → `ai/data_laptop/` |
 | `ai/import_phone.py` | 폰 음성 메모(m4a 등)를 학습용 16kHz WAV로 변환 → `ai/data_phone/` (PyAV 필요) |
@@ -86,6 +88,9 @@ WAV/PCM → 길이 맞춤 → 피크 정규화 → MFCC(40) → mean·std + delt
 | `ai/test_fire_rule.py` | 규칙 검출기 테스트 (합성 소리) |
 | `ai/check_data.py` | 수집한 녹음의 개수(단계별 목표 대비)·품질(형식·크기·잘림·중복) 점검 |
 | `ai/net_input.py` | **Wi-Fi(UDP)로 장치가 보내는 PCM을 받아 분류하고 5바이트 결과를 장치에 회신** (장치 없이 시험 가능) |
+| `ai/device_test.py` | AI 없이 장치(ESP32 OLED)에 결과 패킷을 보내 화면 시험 |
+| `device/esp32_hearu/` | ESP32 펌웨어: INMP441 → UDP, 결과 → OLED ([docs/DEVICE_OLED.md](docs/DEVICE_OLED.md)) |
+| `shared/protocol.md` | 장치 ↔ PC 패킷 규격 (소리, 결과 5바이트, 하트비트) |
 | `ai/fake_device.py` | 가짜 장치: wav를 UDP로 실시간 전송하고 회신을 출력 (`net_input.py` 시험·패킷 형식 참고용) |
 | `ai/serial_bridge.py` | 분류 결과를 5바이트 패킷으로 UART(FPGA)에 전송 (pyserial, `--dry-run`으로 보드 없이 점검) |
 | `ai/fetch_public_data.py` | 공개 데이터셋(ESC-50)에서 knock·baby_cry·unknown 녹음 다운로드·변환 (비영리 라이선스, fire·doorbell·대화는 없음) |
@@ -152,6 +157,7 @@ ai/data/
 python train.py                # 학습 + 평가 + model.joblib 저장
 python train_features.py       # 기준 모델(MFCC+주파수 변화+소리 크기 변화) 학습 → results/baseline.md
 python train_features.py --data data_laptop --name laptop   # 다른 녹음 폴더로 두 번째 모델
+python train_cnn.py --name cnn_esp32 --compare esp32   # CNN 학습 + MLP 비교 (torch 필요)
 python infer.py sample.wav     # 파일 분류
 python infer.py --mic          # 마이크 실시간 (1.5초 창, 0.5초 간격, 쿨다운 적용)
 ```

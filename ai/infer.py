@@ -2,6 +2,7 @@
 
 파일 분류:   python infer.py sample.wav
 마이크 실시간: python infer.py --mic
+모델 선택:    python infer.py --model esp32 sample.wav   (기본: models/cnn_esp32.pt, 없으면 models/esp32.joblib)
 """
 import sys
 import time
@@ -9,22 +10,49 @@ import time
 import joblib
 import numpy as np
 
-from common import (CONFIRM, LABELS, MODEL_PATH, N_SAMPLES, SR, UNKNOWN_ID, WEAK, extract,
+from common import (CONFIRM, LABELS, MODEL_PATH, N_SAMPLES, ROOT, SR, UNKNOWN_ID, WEAK, extract,
                     load_wav)
 
+# 기본 모델 (있는 것 중 앞쪽): CNN(train_cnn.py) -> MLP 136차원(train_features.py) -> 예전 model.joblib
+DEFAULT_MODELS = [ROOT / "models" / "cnn_esp32.pt", ROOT / "models" / "esp32.joblib", MODEL_PATH]
 _model = None
+_extract = extract
+
+
+def load_model(name_or_path=None):
+    """모델 선택. 이름(esp32, esp32_1122, phone, cnn_esp32…) 또는 파일 경로. 생략하면 DEFAULT_MODEL."""
+    global _model, _extract
+    if name_or_path is None:
+        path = next((p for p in DEFAULT_MODELS if p.exists()), MODEL_PATH)
+    else:
+        from pathlib import Path
+        cands = [ROOT / "models" / f"{name_or_path}{ext}" for ext in (".joblib", ".pt")]
+        path = next((p for p in cands if p.exists()), Path(name_or_path))
+    if path.suffix == ".pt":                      # train_cnn.py 형식: 로그 멜 스펙트로그램 + CNN
+        import cnn
+        _model, _extract = cnn.load(path), cnn.logmel
+        print(f"모델: {path.name} (CNN)")
+        return _model
+    obj = joblib.load(path)
+    if isinstance(obj, dict):                     # train_features.py 형식: {"model": ..., "feature_names": ...}
+        from features import extract_features
+        _model, _extract = obj["model"], extract_features
+    else:                                         # train.py 형식: Pipeline
+        _model, _extract = obj, extract
+    print(f"모델: {path.name}")
+    return _model
 
 
 def _get_model():
-    global _model
     if _model is None:
-        _model = joblib.load(MODEL_PATH)
+        load_model()
     return _model
 
 
 def classify(y: np.ndarray) -> dict:
-    proba = _get_model().predict_proba(extract(y)[None])[0]
-    classes = _get_model().classes_
+    model = _get_model()
+    proba = model.predict_proba(_extract(y)[None])[0]
+    classes = model.classes_
     cid = int(classes[int(np.argmax(proba))])
     conf = float(np.max(proba))
 
@@ -75,6 +103,10 @@ def run_mic(rms_gate=0.01, on_result=None):
 
 
 if __name__ == "__main__":
+    if "--model" in sys.argv:                     # python infer.py --model esp32_1122 x.wav
+        i = sys.argv.index("--model")
+        load_model(sys.argv[i + 1])
+        del sys.argv[i:i + 2]
     if len(sys.argv) > 1 and sys.argv[1] == "--mic":
         # python infer.py --mic --api http://localhost:8000  -> 감지 결과를 앱 백엔드로도 보냄
         link = None

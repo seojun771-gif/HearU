@@ -4,9 +4,12 @@
             (기본: 16kHz, 패킷당 320샘플 = 20ms = 644바이트. 샘플 수는 가변이어도 된다)
 PC -> 장치  UDP 패킷: serial_bridge.py와 같은 5바이트 [0xAA, class_id, 신뢰도, 우선순위, 체크섬]
             (PCM을 보낸 장치의 주소/포트로 그대로 회신)
+            + 2초마다 하트비트 [0xAA, 0xFE, 0, 0, 체크섬] -> 장치 OLED에 'PC 연결됨' 표시
+            규격 전체: shared/protocol.md, 장치(ESP32 + OLED) 코드: device/esp32_hearu/
 
 실행:  python net_input.py                      # 포트 5005에서 대기
        python net_input.py --port 5005 --weak   # 60~80%(WEAK)도 회신
+       python net_input.py --model esp32_1122   # 모델 선택 (기본: models/cnn_esp32.pt -> esp32.joblib)
        python net_input.py --sr 8000            # 장치 샘플링 레이트가 16kHz가 아닐 때 (16kHz로 변환)
 
 장치 없이 시험:  (터미널 1) python net_input.py     (터미널 2) python fake_device.py data/doorbell/doorbell_20261117_01.wav
@@ -24,9 +27,10 @@ import time
 import numpy as np
 
 from common import SR, UNKNOWN_ID, _cfg
-from infer import classify, to_uart
-from serial_bridge import pack
+from infer import classify, load_model, to_uart
+from serial_bridge import pack, pack_heartbeat
 
+HEARTBEAT_SEC = 2              # 장치에 'PC 살아 있음'을 알리는 간격
 MAX_GAP_PACKETS = 500          # 이보다 많이 건너뛰면 끊긴 것으로 보고 버퍼를 새로 시작
 
 
@@ -73,6 +77,7 @@ def run(port: int, dev_sr: int, send_weak: bool, rms_gate: float, confirm_n: int
     expected, since, lost, got = None, 0, 0, 0
     streak = (None, 0)
     sender, late = None, 0
+    last_hb = 0.0
     last = {}
     stat_t, stat_n, stat_peak = time.time(), 0, 0.0      # 도착 확인용 통계
     t_start = time.time()
@@ -121,6 +126,9 @@ def run(port: int, dev_sr: int, send_weak: bool, rms_gate: float, confirm_n: int
                 elif gap >= MAX_GAP_PACKETS:
                     buf[:] = 0
             expected = (seq + 1) & 0xFFFF
+            if time.time() - last_hb >= HEARTBEAT_SEC:     # 장치 OLED의 'PC 연결됨' 표시용
+                sock.sendto(pack_heartbeat(), addr)
+                last_hb = time.time()
 
             buf = np.concatenate([buf, pcm])[-win:]
             since += len(pcm)
@@ -166,8 +174,10 @@ def main():
     ap.add_argument("--confirm", type=int, default=2, help="같은 결과가 연속 몇 번 나와야 회신할지 (기본 2, 1이면 즉시)")
     ap.add_argument("--quiet", action="store_true", help="도착 확인 메시지(연결·5초 통계)를 끈다")
     ap.add_argument("--seconds", type=float, help="이 시간(초) 후 종료 (시험용)")
+    ap.add_argument("--model", help="모델 이름(esp32, esp32_1122, phone) 또는 파일 경로. 기본: models/cnn_esp32.pt, 없으면 models/esp32.joblib")
     ap.add_argument("--api", metavar="URL", help="감지 결과를 앱 백엔드로도 보냄 (예: http://localhost:8000)")
     a = ap.parse_args()
+    load_model(a.model)
     link = None
     if a.api:
         from app_link import AppLink
