@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14213d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HearU">
+  <title>HearU</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>HearU</h1>
+    <div id="conn" class="conn" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span><span class="conn-text">연결 중…</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 홈 -->
+    <section id="tab-home" class="tab" aria-labelledby="nav-home">
+      <div class="card status-card">
+        <div class="status-row"><span>서버</span><strong id="st-server">확인 중</strong></div>
+        <div class="status-row"><span>소리 감지 장치</span><strong id="st-ai">확인 중</strong></div>
+      </div>
+      <h2 class="section-title">마지막으로 들린 소리</h2>
+      <div id="last-event" class="card last-card">
+        <p class="muted">아직 감지된 소리가 없어요.</p>
+      </div>
+      <h2 class="section-title">오늘</h2>
+      <div class="card today-card"><span id="today-count" class="big-num">0</span><span>번 알림</span></div>
+    </section>
+
+    <!-- 실시간 알림 -->
+    <section id="tab-alerts" class="tab" hidden aria-labelledby="nav-alerts">
+      <h2 class="section-title">확인하지 않은 알림</h2>
+      <ul id="alert-list" class="event-list" aria-live="polite"></ul>
+      <p id="alert-empty" class="muted center">모든 알림을 확인했어요.</p>
+    </section>
+
+    <!-- 기록 -->
+    <section id="tab-history" class="tab" hidden aria-labelledby="nav-history">
+      <div class="filters">
+        <label class="date-label">날짜 <input type="date" id="hist-date"></label>
+        <div id="hist-chips" class="chips" role="group" aria-label="소리 종류 필터"></div>
+      </div>
+      <ul id="history-list" class="event-list"></ul>
+      <p id="history-empty" class="muted center" hidden>기록이 없어요.</p>
+    </section>
+
+    <!-- 설정 -->
+    <section id="tab-settings" class="tab" hidden aria-labelledby="nav-settings">
+      <h2 class="section-title">알림 받을 소리</h2>
+      <div id="set-labels" class="card toggles"></div>
+
+      <h2 class="section-title">얼마나 확실할 때 알릴까요?</h2>
+      <div class="card">
+        <label for="set-threshold" class="slider-label">
+          <span>최소 신뢰도</span><strong id="set-threshold-val">80%</strong>
+        </label>
+        <input type="range" id="set-threshold" min="60" max="95" step="5" value="80">
+        <p class="muted small">낮추면 알림이 더 자주 오지만 잘못된 알림도 늘어요.</p>
+      </div>
+
+      <h2 class="section-title">알림 방식</h2>
+      <div class="card toggles">
+        <label class="toggle"><span>📳 진동</span><input type="checkbox" id="set-vibrate"><i></i></label>
+        <label class="toggle"><span>🌙 야간 모드 <small>(화면 깜빡임 대신 어둡게)</small></span><input type="checkbox" id="set-night"><i></i></label>
+      </div>
+
+      <h2 class="section-title">테스트 알림</h2>
+      <div id="test-buttons" class="card test-grid"></div>
+
+      <h2 class="section-title">다른 폰에서 열기</h2>
+      <div class="card center">
+        <img id="qr" alt="같은 Wi-Fi에서 이 앱을 여는 QR 코드" width="200" height="200">
+        <p id="qr-url" class="muted small"></p>
+      </div>
+      <p class="muted small center">HearU 0.1 · 원본 소리는 저장하지 않아요</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" role="tablist">
+    <button role="tab" id="nav-home" data-tab="home" aria-selected="true"><span aria-hidden="true">🏠</span>홈</button>
+    <button role="tab" id="nav-alerts" data-tab="alerts"><span aria-hidden="true">🔔</span>알림<b id="badge" class="badge" hidden>0</b></button>
+    <button role="tab" id="nav-history" data-tab="history"><span aria-hidden="true">📋</span>기록</button>
+    <button role="tab" id="nav-settings" data-tab="settings"><span aria-hidden="true">⚙️</span>설정</button>
+  </nav>
+
+  <!-- 전체 화면 알림 -->
+  <div id="overlay" class="overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="ov-name">
+    <div class="ov-box">
+      <div id="ov-icon" class="ov-icon" aria-hidden="true"></div>
+      <h2 id="ov-name" class="ov-name"></h2>
+      <p id="ov-meta" class="ov-meta"></p>
+      <button id="ov-ack" class="btn-ack">확인했어요</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

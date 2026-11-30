@@ -76,7 +76,12 @@ def run_mic(rms_gate=0.01, on_result=None):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--mic":
-        run_mic()
+        # python infer.py --mic --api http://localhost:8000  -> 감지 결과를 앱 백엔드로도 보냄
+        link = None
+        if "--api" in sys.argv:
+            from app_link import AppLink
+            link = AppLink(sys.argv[sys.argv.index("--api") + 1])
+        run_mic(on_result=link.send if link else None)
     elif len(sys.argv) > 1:
         r = classify(load_wav(sys.argv[1]))
         print(r)

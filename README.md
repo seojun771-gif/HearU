@@ -46,8 +46,8 @@ Python AI 서비스  · 버퍼 수신 · 전처리/특징 추출 · 분류 · �
 |---|---|---|
 | FPGA (보드: **EPS23**) | I2S 입력, 소리 구간 검출, UART, LED·진동·OLED | 별도 개발 |
 | AI (`ai/`) | 전처리, 특징 추출, 분류, 신뢰도·성능 평가 | **MVP 구현** |
-| 백엔드 (`backend/`) | 실시간 결과 중계, 기록 저장, 설정 API | 예정 |
-| 앱 (`app/`) | 알림 표시, 기록 조회, 감지 설정, 연결 상태 | 예정 |
+| 백엔드 (`backend/`) | 실시간 결과 중계, 기록 저장, 설정 API | 초기 버전 ([docs/APP.md](docs/APP.md)) |
+| 앱 (`app/`) | 알림 표시, 기록 조회, 감지 설정, 연결 상태 | 초기 버전 (PWA) |
 
 ## 3. AI (`ai/`)
 
@@ -222,7 +222,7 @@ RESULT,class_id,label,confidence(0~100),priority\n
 - 장치 없이 시험: 다른 터미널에서 `python fake_device.py data/doorbell/<파일>.wav`
 - 지연: 소리 시작 후 약 1~2초 뒤 회신 (1.5초 창, 0.5초 간격 분류, 같은 결과 2회 연속 확인). 목표 1초 이내에는 못 미침 → 실제 장치에서 측정·튜닝 필요.
 
-### REST / WebSocket API (백엔드 초안, 미구현)
+### REST / WebSocket API (`backend/main.py`, 상세는 [docs/APP.md](docs/APP.md))
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
@@ -250,7 +250,9 @@ RESULT,class_id,label,confidence(0~100),priority\n
 
 원본 오디오는 기본적으로 저장하지 않는다. 모델 개선용으로 저장해야 하면 사용자의 명시적 동의, 저장 여부 표시, 삭제 기능을 제공한다.
 
-## 7. 앱 (PWA, 예정)
+## 7. 앱 (PWA, 초기 버전)
+
+실행 방법·화면·알림 규칙: [docs/APP.md](docs/APP.md). `backend/main.py`를 실행하고 같은 Wi-Fi의 폰에서 `http://<PC IP>:8000` 접속.
 
 같은 Wi-Fi에서 QR 코드로 접속하는 PWA로 시작하고, 검증 후 Flutter 확장을 검토한다.
 
@@ -297,10 +299,11 @@ RESULT,class_id,label,confidence(0~100),priority\n
 - [ ] 팀원 장치 쪽: Wi-Fi 접속, PCM UDP 전송, 5바이트 수신 후 LED 제어
 
 **앱·백엔드**
-- [ ] FastAPI 서버, WebSocket 실시간 이벤트, SQLite 저장
-- [ ] 홈·알림·기록·설정 화면, 감지 항목 ON/OFF
-- [ ] 연결 끊김·재연결, 오분류 피드백
-- [ ] 실행·배포 방법 문서화
+- [x] FastAPI 서버, WebSocket 실시간 이벤트, SQLite 저장 (`backend/`)
+- [x] 홈·알림·기록·설정 화면, 감지 항목 ON/OFF (`app/`, PWA)
+- [x] 연결 끊김·재연결, 오분류 피드백
+- [ ] 화면 꺼짐·백그라운드 알림(Web Push), 보호자 알림, 장치 `CONFIG` 명령
+- [x] 실행 방법 문서화 ([docs/APP.md](docs/APP.md))
 
 **통합**
 - [ ] class_id·label·priority 일치 확인, 화재경보기 우선순위 테스트
@@ -323,8 +326,8 @@ hearu/
 ├─ ai/            # 분류 모델, 화재 규칙 검출기, 데이터 점검. 이후 evaluate.py, models/ 추가
 ├─ docs/          # OVERVIEW.md, CODE_GUIDE.md, DATA_COLLECTION.md, FEATURES.md(특징 계산·학습 결과 표)
 ├─ shared/        # labels.json, (예정) protocol.md
-├─ backend/       # 예정: main.py, database.py, schemas.py, serial_bridge.py
-├─ app/           # 예정: src/, public/
+├─ backend/       # main.py(API·WebSocket), database.py(SQLite), simulate.py(가짜 감지기)
+├─ app/           # PWA: index.html, app.js, style.css, sw.js
 └─ README.md
 ```
 

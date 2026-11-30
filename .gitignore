@@ -7,3 +7,4 @@ ai/data_phone/
 ai/model.joblib
 ai/models/
 ai/*.joblib
+backend/hearu.db

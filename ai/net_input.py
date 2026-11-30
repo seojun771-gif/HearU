@@ -57,7 +57,7 @@ def peak_frame_rms(y: np.ndarray, frame: int = SR // 50) -> float:
 
 
 def run(port: int, dev_sr: int, send_weak: bool, rms_gate: float, confirm_n: int = 2,
-        host: str = "0.0.0.0", max_seconds=None, verbose: bool = True):
+        host: str = "0.0.0.0", max_seconds=None, verbose: bool = True, app_link=None):
     cooldown = _cfg["cooldown_sec"]
     t = time.perf_counter()
     classify(np.random.default_rng(0).normal(0, 0.1, SR).astype(np.float32))   # 모델 로드·librosa 초기화(첫 호출이 느림)
@@ -147,6 +147,8 @@ def run(port: int, dev_sr: int, send_weak: bool, rms_gate: float, confirm_n: int
             last[r["label"]] = time.time()
             packet = pack(r["class_id"], r["confidence"], r["priority"])
             sock.sendto(packet, addr)
+            if app_link:
+                app_link.send(r)
             print(f"[{r['level']}] {r['ko']} {r['confidence']:.2f} ({ms:.0f}ms) {to_uart(r).strip()} "
                   f"-> 회신 {packet.hex(' ').upper()} to {addr[0]}:{addr[1]} (받은 패킷 {got}, 유실 {lost})")
     except KeyboardInterrupt:
@@ -164,8 +166,13 @@ def main():
     ap.add_argument("--confirm", type=int, default=2, help="같은 결과가 연속 몇 번 나와야 회신할지 (기본 2, 1이면 즉시)")
     ap.add_argument("--quiet", action="store_true", help="도착 확인 메시지(연결·5초 통계)를 끈다")
     ap.add_argument("--seconds", type=float, help="이 시간(초) 후 종료 (시험용)")
+    ap.add_argument("--api", metavar="URL", help="감지 결과를 앱 백엔드로도 보냄 (예: http://localhost:8000)")
     a = ap.parse_args()
-    run(a.port, a.sr, a.weak, a.gate, a.confirm, max_seconds=a.seconds, verbose=not a.quiet)
+    link = None
+    if a.api:
+        from app_link import AppLink
+        link = AppLink(a.api)
+    run(a.port, a.sr, a.weak, a.gate, a.confirm, max_seconds=a.seconds, verbose=not a.quiet, app_link=link)
 
 
 if __name__ == "__main__":

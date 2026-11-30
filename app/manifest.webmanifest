@@ -1,0 +1,12 @@
+{
+  "name": "HearU 생활소리 알림",
+  "short_name": "HearU",
+  "lang": "ko",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14213d",
+  "theme_color": "#14213d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
