@@ -1,0 +1,680 @@
+{
+  "name": "cnn_esp32",
+  "model_type": "CNN",
+  "date": "2026-11-30T19:37:05",
+  "data": [
+    "ai/data"
+  ],
+  "exclude": [],
+  "counts": {
+    "UNKNOWN": 80,
+    "FIRE": 40,
+    "BABY_CRY": 20,
+    "DOORBELL": 61,
+    "KNOCK": 43
+  },
+  "devices": {
+    "esc50": {
+      "UNKNOWN": 80,
+      "BABY_CRY": 20,
+      "KNOCK": 23
+    },
+    "esp32": {
+      "FIRE": 40,
+      "DOORBELL": 40,
+      "KNOCK": 10
+    },
+    "기타": {
+      "DOORBELL": 21,
+      "KNOCK": 10
+    }
+  },
+  "total": 244,
+  "sessions": 131,
+  "input": "로그 멜 스펙트로그램 64x94",
+  "params": 72661,
+  "infer_ms": 4.134499991778284,
+  "epochs": 40,
+  "n_aug": 3,
+  "folds": 5,
+  "ablation": {},
+  "eval_file": {
+    "accuracy": 0.8401639344262295,
+    "macro_f1": 0.8287349612162807,
+    "per_class": {
+      "UNKNOWN": {
+        "precision": 0.890625,
+        "recall": 0.7125,
+        "f1": 0.7916666666666666,
+        "n": 80
+      },
+      "FIRE": {
+        "precision": 0.9024390243902439,
+        "recall": 0.925,
+        "f1": 0.9135802469135802,
+        "n": 40
+      },
+      "BABY_CRY": {
+        "precision": 0.53125,
+        "recall": 0.85,
+        "f1": 0.6538461538461539,
+        "n": 20
+      },
+      "DOORBELL": {
+        "precision": 0.9122807017543859,
+        "recall": 0.8524590163934426,
+        "f1": 0.8813559322033898,
+        "n": 61
+      },
+      "KNOCK": {
+        "precision": 0.84,
+        "recall": 0.9767441860465116,
+        "f1": 0.9032258064516129,
+        "n": 43
+      }
+    },
+    "by_condition": {
+      "quiet_close": {
+        "FIRE": {
+          "recall": 1.0,
+          "n": 10
+        },
+        "DOORBELL": {
+          "recall": 1.0,
+          "n": 10
+        }
+      },
+      "quiet_far": {
+        "FIRE": {
+          "recall": 1.0,
+          "n": 10
+        },
+        "DOORBELL": {
+          "recall": 1.0,
+          "n": 10
+        }
+      },
+      "tv": {
+        "FIRE": {
+          "recall": 1.0,
+          "n": 10
+        },
+        "DOORBELL": {
+          "recall": 0.9,
+          "n": 10
+        }
+      }
+    },
+    "confusion": {
+      "labels": [
+        "UNKNOWN",
+        "FIRE",
+        "BABY_CRY",
+        "DOORBELL",
+        "KNOCK"
+      ],
+      "matrix": [
+        [
+          57,
+          1,
+          12,
+          3,
+          7
+        ],
+        [
+          0,
+          37,
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          17,
+          1,
+          0
+        ],
+        [
+          4,
+          3,
+          1,
+          52,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          42
+        ]
+      ]
+    },
+    "misclassified": [
+      {
+        "file": "unknown/esc50_1-118206-A-31_mouse_click.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-155858-A-25_footsteps.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-1791-A-26_laughing.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-21934-A-38_clock_tick.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-31482-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_1-34094-A-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_1-51805-A-33_door_wood_creaks.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_2-64962-A-15_water_drops.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_2-70936-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_2-76408-A-22_clapping.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_2-78562-A-37_clock_alarm.wav",
+        "true": "UNKNOWN",
+        "pred": "FIRE"
+      },
+      {
+        "file": "unknown/esc50_2-82274-A-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_3-132340-A-37_clock_alarm.wav",
+        "true": "UNKNOWN",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "unknown/esc50_3-132747-A-26_laughing.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_3-159347-A-36_vacuum_cleaner.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_3-58772-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_3-95695-B-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_4-108352-A-33_door_wood_creaks.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_4-121532-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "unknown/esc50_4-133047-C-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_4-191687-A-0_dog.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_4-194981-A-25_footsteps.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_4-218199-D-35_washing_machine.wav",
+        "true": "UNKNOWN",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_01.wav",
+        "true": "FIRE",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_06.wav",
+        "true": "FIRE",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_08.wav",
+        "true": "FIRE",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "baby_cry/esc50_1-211527-A-20_crying_baby.wav",
+        "true": "BABY_CRY",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "baby_cry/esc50_2-66637-A-20_crying_baby.wav",
+        "true": "BABY_CRY",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "baby_cry/esc50_5-198411-F-20_crying_baby.wav",
+        "true": "BABY_CRY",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "doorbell/doorbell_20261117_06.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_01.wav",
+        "true": "DOORBELL",
+        "pred": "FIRE"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_03.wav",
+        "true": "DOORBELL",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_04.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_05.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_06.wav",
+        "true": "DOORBELL",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_07.wav",
+        "true": "DOORBELL",
+        "pred": "FIRE"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_08.wav",
+        "true": "DOORBELL",
+        "pred": "FIRE"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261122_175419_tv_03.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "knock/esc50_3-170574-A-30_door_wood_knock.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      }
+    ]
+  },
+  "eval_session": {
+    "accuracy": 0.8278688524590164,
+    "macro_f1": 0.8151413519529424,
+    "per_class": {
+      "UNKNOWN": {
+        "precision": 0.8243243243243243,
+        "recall": 0.7625,
+        "f1": 0.7922077922077922,
+        "n": 80
+      },
+      "FIRE": {
+        "precision": 0.8717948717948718,
+        "recall": 0.85,
+        "f1": 0.8607594936708861,
+        "n": 40
+      },
+      "BABY_CRY": {
+        "precision": 0.53125,
+        "recall": 0.85,
+        "f1": 0.6538461538461539,
+        "n": 20
+      },
+      "DOORBELL": {
+        "precision": 0.9298245614035088,
+        "recall": 0.8688524590163934,
+        "f1": 0.8983050847457628,
+        "n": 61
+      },
+      "KNOCK": {
+        "precision": 0.8809523809523809,
+        "recall": 0.8604651162790697,
+        "f1": 0.8705882352941177,
+        "n": 43
+      }
+    },
+    "by_condition": {
+      "quiet_close": {
+        "FIRE": {
+          "recall": 1.0,
+          "n": 10
+        },
+        "DOORBELL": {
+          "recall": 1.0,
+          "n": 10
+        }
+      },
+      "quiet_far": {
+        "FIRE": {
+          "recall": 0.8,
+          "n": 10
+        },
+        "DOORBELL": {
+          "recall": 1.0,
+          "n": 10
+        }
+      },
+      "tv": {
+        "FIRE": {
+          "recall": 1.0,
+          "n": 10
+        },
+        "DOORBELL": {
+          "recall": 0.9,
+          "n": 10
+        }
+      }
+    },
+    "confusion": {
+      "labels": [
+        "UNKNOWN",
+        "FIRE",
+        "BABY_CRY",
+        "DOORBELL",
+        "KNOCK"
+      ],
+      "matrix": [
+        [
+          61,
+          2,
+          10,
+          2,
+          5
+        ],
+        [
+          0,
+          34,
+          4,
+          2,
+          0
+        ],
+        [
+          3,
+          0,
+          17,
+          0,
+          0
+        ],
+        [
+          4,
+          3,
+          1,
+          53,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          37
+        ]
+      ]
+    },
+    "misclassified": [
+      {
+        "file": "unknown/esc50_1-100210-A-36_vacuum_cleaner.wav",
+        "true": "UNKNOWN",
+        "pred": "FIRE"
+      },
+      {
+        "file": "unknown/esc50_1-118206-A-31_mouse_click.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-1791-A-26_laughing.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-21934-A-38_clock_tick.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_1-31482-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_1-34094-A-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_1-51805-A-33_door_wood_creaks.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_2-64962-A-15_water_drops.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_2-70936-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_2-82274-A-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_3-132340-A-37_clock_alarm.wav",
+        "true": "UNKNOWN",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "unknown/esc50_3-149448-A-17_pouring_water.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_3-170383-A-38_clock_tick.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_3-182710-A-35_washing_machine.wav",
+        "true": "UNKNOWN",
+        "pred": "KNOCK"
+      },
+      {
+        "file": "unknown/esc50_3-58772-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "FIRE"
+      },
+      {
+        "file": "unknown/esc50_3-95695-B-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_4-108352-A-33_door_wood_creaks.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "unknown/esc50_4-121532-A-42_siren.wav",
+        "true": "UNKNOWN",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "unknown/esc50_4-133047-C-5_cat.wav",
+        "true": "UNKNOWN",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_01.wav",
+        "true": "FIRE",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_07.wav",
+        "true": "FIRE",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_08.wav",
+        "true": "FIRE",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "fire/fire_esp32_20261117_150305_10.wav",
+        "true": "FIRE",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "fire/fire_esp32_20261122_174248_quiet_far_07.wav",
+        "true": "FIRE",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "fire/fire_esp32_20261122_174248_quiet_far_09.wav",
+        "true": "FIRE",
+        "pred": "DOORBELL"
+      },
+      {
+        "file": "baby_cry/esc50_1-211527-A-20_crying_baby.wav",
+        "true": "BABY_CRY",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "baby_cry/esc50_2-66637-A-20_crying_baby.wav",
+        "true": "BABY_CRY",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "baby_cry/esc50_5-198411-F-20_crying_baby.wav",
+        "true": "BABY_CRY",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_20261117_06.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_03.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_04.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_05.wav",
+        "true": "DOORBELL",
+        "pred": "BABY_CRY"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_06.wav",
+        "true": "DOORBELL",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_07.wav",
+        "true": "DOORBELL",
+        "pred": "FIRE"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261117_150305_08.wav",
+        "true": "DOORBELL",
+        "pred": "FIRE"
+      },
+      {
+        "file": "doorbell/doorbell_esp32_20261122_175419_tv_03.wav",
+        "true": "DOORBELL",
+        "pred": "FIRE"
+      },
+      {
+        "file": "knock/esc50_3-170574-A-30_door_wood_knock.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "knock/esc50_5-250026-A-30_door_wood_knock.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "knock/knock_esp32_20261117_150305_03.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "knock/knock_esp32_20261117_150305_06.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "knock/knock_esp32_20261117_150305_07.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      },
+      {
+        "file": "knock/knock_esp32_20261117_150305_08.wav",
+        "true": "KNOCK",
+        "pred": "UNKNOWN"
+      }
+    ]
+  },
+  "cross_test": null,
+  "model_path": "ai/models/cnn_esp32.pt"
+}

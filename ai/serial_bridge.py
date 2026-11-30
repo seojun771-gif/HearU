@@ -6,7 +6,9 @@
     [2] confidence      0~100
     [3] priority        1~6 (1이 가장 높음)
     [4] checksum        앞 4바이트의 XOR
+    class_id 0xFE는 'PC 살아 있음' 신호(하트비트): net_input.py가 2초마다 보낸다. 신뢰도·우선순위는 0.
 UART 설정: 115200 bps, 8N1 (기본값, --baud로 변경)
+규격 전체: shared/protocol.md
 
 실행 예
     python serial_bridge.py --list-ports               # 사용 가능한 포트 확인
@@ -23,6 +25,7 @@ import sys
 from common import LABELS, UNKNOWN_ID, load_wav
 
 START = 0xAA
+HEARTBEAT_ID = 0xFE            # 장치 OLED의 'PC 연결됨' 표시용
 
 
 def pack(class_id: int, confidence: float, priority: int) -> bytes:
@@ -33,6 +36,10 @@ def pack(class_id: int, confidence: float, priority: int) -> bytes:
     for b in body:
         chk ^= b
     return body + bytes([chk])
+
+
+def pack_heartbeat() -> bytes:
+    return pack(HEARTBEAT_ID, 0, 0)
 
 
 def unpack(packet: bytes) -> dict:
