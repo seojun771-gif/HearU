@@ -21,7 +21,7 @@ python -m venv .venv
 #   API 문서: http://localhost:8000/docs
 
 # 3) 소리 감지 연결 (택1, 다른 터미널에서 hearu\ai)
-.venv\Scripts\python.exe net_input.py --api http://localhost:8000      # 장치(ESP32/FPGA)에서 받은 소리
+.venv\Scripts\python.exe net_input.py --api http://localhost:8000      # 장치(ESP32)에서 받은 소리
 .venv\Scripts\python.exe infer.py --mic --api http://localhost:8000    # PC 마이크
 
 # 장치·AI 없이 시험
@@ -86,6 +86,6 @@ python simulate.py FIRE         # 화재 한 번
 - **화면 꺼짐·백그라운드 알림:** 지금은 앱이 열려 있을 때만 알림. 꺼진 화면에 알리려면 Web Push(HTTPS + 푸시 서버)나 네이티브 앱이 필요.
 - **아이폰 진동:** iOS 브라우저는 진동 API를 지원하지 않음 → 화면 깜빡임으로만 알림. 안드로이드 크롬은 진동 동작.
 - **보호자 알림:** 같은 Wi-Fi에서만 접속 가능. 외부에서 받으려면 외부 서버 필요.
-- **장치 설정 전송:** LED 색·진동 패턴을 FPGA로 보내는 `CONFIG` 명령 규격 미정.
+- **장치 설정 전송:** LED 색·진동 패턴을 장치로 보내는 `CONFIG` 명령 규격 미정.
 - **로그인·여러 장치:** 없음. 같은 Wi-Fi의 누구나 접속 가능 → 시연용.
 - **장치 위치**(예: '현관 초인종') 표시 없음.

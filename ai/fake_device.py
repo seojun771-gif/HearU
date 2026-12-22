@@ -1,5 +1,5 @@
 """가짜 장치: wav 파일을 장치처럼 UDP로 실시간 전송하고, PC가 돌려주는 5바이트 결과를 출력한다.
-(EPS23 없이 net_input.py를 시험하기 위한 도구. 팀원이 장치 코드를 만들 때 패킷 형식 참고용으로도 쓴다.)
+(ESP32 장치 없이 net_input.py를 시험하기 위한 도구. 팀원이 장치 코드를 만들 때 패킷 형식 참고용으로도 쓴다.)
 
 실행:  python fake_device.py data/doorbell/doorbell_20261117_01.wav
        python fake_device.py x.wav --host 192.168.0.10 --port 5005 --lead 2 --tail 4

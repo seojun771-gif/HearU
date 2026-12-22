@@ -1,0 +1,5 @@
+# Streamlit 웹 데모(streamlit_app.py)용. AI 학습·장치 연결은 ai/requirements.txt
+streamlit>=1.50
+numpy
+librosa
+soundfile
