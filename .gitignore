@@ -5,6 +5,8 @@ ai/data/
 ai/data_laptop/
 ai/data_phone/
 ai/model.joblib
-ai/models/
+ai/models/*
+!ai/models/cnn_esp32.npz
 ai/*.joblib
 backend/hearu.db
+.streamlit/secrets.toml

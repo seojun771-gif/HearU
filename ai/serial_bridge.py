@@ -1,6 +1,6 @@
-"""분류 결과를 UART로 FPGA(EPS23)에 보낸다.
+"""분류 결과를 UART로 ESP32 장치에 보낸다.
 
-패킷 (5바이트 고정, FPGA에서 파싱하기 쉬운 형식)
+패킷 (5바이트 고정, 장치에서 파싱하기 쉬운 형식)
     [0] 0xAA            시작 표시
     [1] class_id        0~5 (shared/labels.json 기준: 0 UNKNOWN, 1 FIRE, 2 BABY_CRY, 3 DOORBELL, 4 KNOCK, 5 CALL)
     [2] confidence      0~100
@@ -15,7 +15,7 @@ UART 설정: 115200 bps, 8N1 (기본값, --baud로 변경)
     python serial_bridge.py --port COM3 --test 3       # 마이크 없이 DOORBELL(3) 패킷 1개 전송
     python serial_bridge.py --port COM3 --file x.wav   # 파일 분류 결과를 전송
     python serial_bridge.py --port COM3 --mic          # 마이크 실시간 분류 -> 전송
-    python serial_bridge.py --dry-run --mic            # 포트 없이 패킷(hex)만 출력 (FPGA 없이 점검)
+    python serial_bridge.py --dry-run --mic            # 포트 없이 패킷(hex)만 출력 (장치 없이 점검)
 
 기본 동작: 신뢰도 80% 이상(CONFIRMED)만 보낸다. 60~80%(WEAK)도 보내려면 --weak.
 """

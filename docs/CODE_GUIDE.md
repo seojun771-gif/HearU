@@ -11,11 +11,11 @@ HearU의 AI는 **소리를 두 갈래로 동시에 판단**하도록 설계돼 �
 
 ```
                           ┌─ ① AI 모델 경로 (6종 분류) ──────────────────────────┐
-소리(wav / 마이크) ────────┤  common.extract → model.joblib → infer.classify     │→ infer.to_uart → FPGA
+소리(wav / 마이크) ────────┤  common.extract → model.joblib → infer.classify     │→ infer.to_uart → 장치
                           │  (MFCC 120개 숫자)  (MLP)        (신뢰도 판정)        │   "RESULT,1,FIRE,89,1"
                           └──────────────────────────────────────────────────────┘
                           ┌─ ② 화재 규칙 경로 (모델과 독립, 안전망) ───────────────┐
-                          └─ fire_rule.analyze (3kHz 대역 + 반복 리듬)  ──────────┘→ (아직 FPGA/UART와 연결 안 됨)
+                          └─ fire_rule.analyze (3kHz 대역 + 반복 리듬)  ──────────┘→ (아직 장치와 연결 안 됨)
 ```
 
 - **① 모델 경로**는 6종(화재·아기 울음·초인종·문 두드림·사람 호출·기타)을 분류합니다. **학습 데이터가 필요합니다.**
@@ -28,8 +28,8 @@ HearU의 AI는 **소리를 두 갈래로 동시에 판단**하도록 설계돼 �
 | 1 | `shared/labels.json` | 클래스 번호·이름·우선순위·임계값의 **단일 기준** | 모두 |
 | 2 | `ai/common.py` | 소리 → 숫자 변환 (학습·추론 공용) | AI |
 | 3 | `ai/train.py` | 녹음 파일로 모델 학습·평가·저장 | AI |
-| 4 | `ai/infer.py` | 학습된 모델로 분류, 신뢰도 판정, **UART 메시지 생성** | **FPGA**, AI |
-| 5 | `ai/fire_rule.py` | 화재경보 **규칙 검출기** (3kHz 대역 + 반복 리듬) | **FPGA**, AI |
+| 4 | `ai/infer.py` | 학습된 모델로 분류, 신뢰도 판정, **UART 메시지 생성** | **장치**, AI |
+| 5 | `ai/fire_rule.py` | 화재경보 **규칙 검출기** (3kHz 대역 + 반복 리듬) | **장치**, AI |
 | 6 | `ai/test_fire_rule.py` | `fire_rule.py` 자동 테스트 (합성 소리) | AI |
 | 7 | `ai/check_data.py` | 수집한 녹음의 개수·품질 점검 | 데이터 수집 담당 |
 | 8 | `ai/fetch_public_data.py` | 공개 데이터셋(ESC-50)에서 knock·baby_cry·unknown 녹음을 받아 변환 | 데이터 수집 담당 |
@@ -66,7 +66,7 @@ ai/
 {"id": 1, "name": "FIRE", "ko": "화재경보기", "priority": 1}
 ```
 
-- `id`: UART로 나가는 class_id. **FPGA의 클래스 번호와 반드시 같아야 합니다.**
+- `id`: UART로 나가는 class_id. **장치의 클래스 번호와 반드시 같아야 합니다.**
 - `priority`: 숫자가 작을수록 우선 (FIRE=1 … UNKNOWN=6).
 - `thresholds`: `confirm 0.80`(확정), `weak 0.60`(약한 알림). 이 아래는 UNKNOWN.
 - `cooldown_sec`: 같은 클래스 재알림 최소 간격(5초).
@@ -130,7 +130,7 @@ data/<label>/*.wav → 파일 단위 train/test 분리 → train에만 증강 �
 
 ---
 
-## 5. `ai/infer.py` — 추론과 FPGA 출력 (FPGA 팀원 필독)
+## 5. `ai/infer.py` — 추론과 장치 출력 (장치 담당 팀원 필독)
 
 실행: `python infer.py sample.wav` (파일) / `python infer.py --mic` (마이크 실시간)
 
@@ -150,7 +150,7 @@ data/<label>/*.wav → 파일 단위 train/test 분리 → train에만 증강 �
    'confidence': 0.89, 'level': 'CONFIRMED', 'priority': 1}
   ```
 
-- **`to_uart(r)`**: 결과를 FPGA용 한 줄 텍스트로 만듭니다. confidence는 0~100 정수로 반올림합니다.
+- **`to_uart(r)`**: 결과를 장치용 한 줄 텍스트로 만듭니다. confidence는 0~100 정수로 반올림합니다.
   ```
   RESULT,class_id,label,confidence(0~100),priority\n
   RESULT,1,FIRE,89,1
@@ -164,11 +164,11 @@ data/<label>/*.wav → 파일 단위 train/test 분리 → train에만 증강 �
 
 - `run_mic(on_result=함수)`: 알림 대상 결과가 나올 때마다 `on_result(r)`을 호출합니다. `serial_bridge.py`가 이걸로 UART 전송을 붙입니다.
 
-**아직 없는 것**: `run_mic()`는 **PC 마이크용**입니다. FPGA에서 UART로 PCM/특징값을 받는 입력부는 없습니다.
+**아직 없는 것**: `run_mic()`는 **PC 마이크용**입니다. 장치에서 UART로 PCM/특징값을 받는 입력부는 없습니다.
 
-### `ai/serial_bridge.py` — 결과를 FPGA로 보내기 (FPGA 팀원 필독)
+### `ai/serial_bridge.py` — 결과를 장치로 보내기 (장치 담당 팀원 필독)
 
-`to_uart()`의 텍스트는 로그용이고, **FPGA에는 5바이트 고정 패킷을 보냅니다.** (제안안입니다. FPGA에서 파싱하기 쉬운 형식으로 정했으니 팀원이 확인해 주세요.)
+`to_uart()`의 텍스트는 로그용이고, **장치에는 5바이트 고정 패킷을 보냅니다.** (제안안입니다. 장치에서 파싱하기 쉬운 형식으로 정했으니 팀원이 확인해 주세요.)
 
 | 바이트 | 내용 |
 |---|---|
@@ -184,7 +184,7 @@ data/<label>/*.wav → 파일 단위 train/test 분리 → train에만 증강 �
 - 확인한 것: `--dry-run`으로 패킷 생성과 체크섬, 실제 녹음 파일 분류 → 패킷 변환. **실제 보드에 연결해서 보낸 테스트는 아직 하지 않았습니다.** (이 PC에는 Bluetooth 포트 COM3~6만 보였습니다.)
 - 아직 없는 것: 화재 규칙 검출기(CANDIDATE/CONFIRMED) 결과 전송.
 
-### `ai/net_input.py`, `ai/fake_device.py` — 장치가 소리를 보내는 방식 (FPGA 팀원 필독)
+### `ai/net_input.py`, `ai/fake_device.py` — 장치가 소리를 보내는 방식 (장치 담당 팀원 필독)
 
 현재 방식: **장치는 PCM만 보내고, 분류는 전부 PC에서 합니다.** 장치가 이 코드를 실행하지 않습니다.
 
@@ -364,7 +364,7 @@ print(extract(load_wav("sample.wav")).shape)
 | 직접 녹음 | 2026-11-17: knock 10, doorbell 10 (5초, 모두 소리가 작음 -21 ~ -29 dBFS) |
 | 공개 데이터 | `fetch_public_data.py --knock 20 --baby-cry 20 --unknown-per-class 4`로 120개 받음 |
 | 학습 결과 (8:2 분할, 테스트 31개) | 정확도 **0.74** (이전 0.59). knock 1.00(7개), doorbell 1.00(4개), unknown 0.62(16개), baby_cry 0.50(4개) |
-| FPGA 보드 | EPS23 확정, UART 연결은 아직 없음 |
+| 장치 보드 | ESP32 확정 (Wi-Fi UDP 연결, `device/esp32_hearu/`) |
 
 **위 정확도는 참고용입니다.** 테스트가 클래스당 2~4개라 하나만 틀려도 25%씩 움직입니다. 낮은 이유로 의심되는 것(검증 전):
 1. 테스트 수가 너무 적음, 2. 클래스당 학습 파일 16개 안팎, 3. unknown이 80개로 4배(불균형), 4. unknown 안에 knock와 비슷한 소리(박수·발소리·문 삐걱임) 포함, 5. 평균·표준편차 특징이 knock 같은 짧은 충격음의 시간 변화를 잃음, 6. **knock·doorbell 100%는 녹음 환경 차이를 학습했을 가능성**(직접 녹음은 knock·doorbell뿐이고 나머지는 ESC-50. 같은 날 같은 장소 파일이 학습·테스트에 섞임. 검증 전). 확인하려면 unknown을 같은 마이크·거리로 녹음해야 합니다.
@@ -373,11 +373,10 @@ print(extract(load_wav("sample.wav")).shape)
 
 ## 12. 팀원에게 확인받을 것
 
-- [ ] UART `RESULT,...` 텍스트 형식을 FPGA에서 받을 수 있는가 (아니면 바이너리 패킷으로 변경)
+- [ ] UART `RESULT,...` 텍스트 형식을 장치에서 받을 수 있는가 (아니면 바이너리 패킷으로 변경)
 - [ ] **화재 규칙의 `CANDIDATE`/`CONFIRMED`를 UART에 어떻게 실을 것인가** (현재 `RESULT` 형식에는 단계 필드가 없음)
 - [ ] 화재가 모델과 규칙 중 하나라도 잡으면 알릴지, 둘이 일치할 때만 알릴지
-- [ ] FPGA가 PCM 원본을 보낼지, 특징값을 보낼지 (UART 전송량 문제)
-- [ ] `labels.json`의 class_id가 FPGA 알림 FSM의 번호와 일치하는가
+- [ ] `labels.json`의 class_id가 장치 알림 표시의 번호와 일치하는가
 - [ ] 앱 → 장치 설정(`CONFIG`) 명령 규격을 누가 언제 정하는가
 - [ ] DOORBELL의 정의: 초인종(딩동)만인가, 도어락 알림음도 포함하는가
 - [ ] 실제 화재경보기 녹음을 구할 수 있는가 (학교 설비, 공개 데이터셋)

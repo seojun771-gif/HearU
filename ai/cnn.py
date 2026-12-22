@@ -6,25 +6,11 @@ CNN은 시간 x 주파수 그림을 그대로 보므로 반복 패턴·음 높�
 입력: features.prepare()와 같은 전처리 (1.5초 가장 큰 구간 + 최대값 1로 정규화)
      -> 멜 64개, n_fft 512, hop 256 -> dB(최대값 기준, -80~0) -> /80 + 1 (0~1)
 """
-import librosa
 import numpy as np
 import torch
 from torch import nn
 
-from common import SR
-from features import prepare
-
-N_MELS = 64
-N_FFT = 512
-HOP = 256
-
-
-def logmel(y: np.ndarray) -> np.ndarray:
-    """파형 -> (64, 94) float32, 값 0~1."""
-    y = prepare(y)
-    S = librosa.feature.melspectrogram(y=y, sr=SR, n_fft=N_FFT, hop_length=HOP, n_mels=N_MELS, fmax=SR // 2)
-    db = librosa.power_to_db(S, ref=np.max(S) if S.max() > 0 else 1.0, top_db=80)
-    return (db / 80 + 1).astype(np.float32)
+from cnn_lite import HOP, N_FFT, N_MELS, logmel  # noqa: F401  (전처리는 cnn_lite 한 곳에만 둔다)
 
 
 def block(cin, cout):

@@ -1,25 +1,25 @@
 # HearU
 
-생활소리(화재경보기·아기 울음·초인종·문 두드림·사람 호출)를 AI로 분류하고, FPGA 장치(LED·진동·OLED)와 스마트폰 앱으로 알려주는 청각 보조 시스템.
+생활소리(화재경보기·아기 울음·초인종·문 두드림·사람 호출)를 AI로 분류하고, ESP32 장치(OLED)와 스마트폰 앱으로 알려주는 청각 보조 시스템.
 
-> **현재 상태**: AI 분류 MVP(MFCC + MLP)와 화재경보 규칙 검출기 구현. 데이터는 직접 녹음 doorbell 21개·knock 10개 + 공개 데이터(ESC-50) knock 23·baby_cry 20·unknown 80이고 fire는 아직 없음. 학습 정확도 0.74(테스트 31개, 참고용. knock·doorbell 100%는 녹음 환경 차이 가능성). 백엔드·앱·FPGA(보드 EPS23) 연동은 미구현.
+> **현재 상태**: AI 분류 MVP(MFCC + MLP)와 화재경보 규칙 검출기 구현. 데이터는 직접 녹음 doorbell 21개·knock 10개 + 공개 데이터(ESC-50) knock 23·baby_cry 20·unknown 80이고 fire는 아직 없음. 학습 정확도 0.74(테스트 31개, 참고용. knock·doorbell 100%는 녹음 환경 차이 가능성). 백엔드·앱·ESP32 장치 연동은 이후 구현(아래 표 참고).
 > **문서**: 코드 1분 요약 [docs/OVERVIEW.md](docs/OVERVIEW.md) · 파일별 상세 설명 [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) · 녹음 수집 [docs/DATA_COLLECTION.md](docs/DATA_COLLECTION.md)
 > 개발 원칙: 최고 정확도보다 **위험 소리를 놓치지 않는 Recall**, 불필요한 알림을 줄이는 Precision, **1초 이내 반응**, **폰이 끊겨도 유지되는 장치 알림**을 우선한다.
 
 ## 1. MVP 목표
 
-마이크로 수집한 생활소리를 AI가 분류하고 결과를 FPGA와 앱에 전달한다.
+마이크로 수집한 생활소리를 AI가 분류하고 결과를 장치와 앱에 전달한다.
 
 **완료 조건**
 - 입력 오디오를 5종 + 기타로 분류
-- 분류 결과와 신뢰도를 FPGA에 UART로 반환
+- 분류 결과와 신뢰도를 장치에 Wi-Fi(UDP)로 반환
 - 앱에서 실시간 알림과 감지 기록 표시
 - 화재경보기는 다른 알림보다 우선 처리
-- 앱·네트워크가 끊겨도 FPGA 기본 알림 유지
+- 앱·네트워크가 끊겨도 장치 기본 알림 유지
 
 ### 클래스
 
-`shared/labels.json`이 클래스·우선순위·임계값의 **단일 기준**이다. AI·FPGA·앱은 이 파일의 `class_id`/`label`/`priority`를 따른다.
+`shared/labels.json`이 클래스·우선순위·임계값의 **단일 기준**이다. AI·장치·앱은 이 파일의 `class_id`/`label`/`priority`를 따른다.
 
 | ID | label | 의미 | 우선순위 | 비고 |
 |---|---|---|---|---|
@@ -35,17 +35,17 @@
 ```
 INMP441 마이크
       ↓ I2S
-FPGA  · 오디오 입력 · 음량 계산 · 유효 소리 구간 검출
-      ↓ USB/UART
+ESP32 장치  · 소리 수집 · Wi-Fi(UDP)로 PC에 전송 · OLED 알림 표시
+      ↓ Wi-Fi UDP (16kHz PCM)
 Python AI 서비스  · 버퍼 수신 · 전처리/특징 추출 · 분류 · 신뢰도
-      ├────────→ UART → FPGA 알림 FSM
-      └────────→ WebSocket → FastAPI → PWA/앱
+      ├────────→ UDP 5바이트 결과 → ESP32 OLED 알림
+      └────────→ FastAPI → WebSocket → 스마트폰 앱
 ```
 
 | 영역 | 담당 기능 | 상태 |
 |---|---|---|
-| FPGA (보드: **EPS23**) | I2S 입력, 소리 구간 검출, UART, LED·진동·OLED | 별도 개발 |
 | 장치 OLED (`device/`) | ESP32 + INMP441: 소리를 PC로 전송, AI 판단 결과를 OLED에 표시 | 펌웨어 작성 (보드 시험 전, [docs/DEVICE_OLED.md](docs/DEVICE_OLED.md)) |
+| 웹 데모 (`streamlit_app.py`) | 녹음·파일 → CNN 분류 → 알림 화면. Streamlit Cloud로 배포 | 작성·로컬 확인 ([docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md)) |
 | AI (`ai/`) | 전처리, 특징 추출, 분류, 신뢰도·성능 평가 | **MVP 구현** |
 | 백엔드 (`backend/`) | 실시간 결과 중계, 기록 저장, 설정 API | 초기 버전 ([docs/APP.md](docs/APP.md)) |
 | 앱 (`app/`) | 알림 표시, 기록 조회, 감지 설정, 연결 상태 | 초기 버전 (PWA) |
@@ -60,7 +60,7 @@ Python AI 서비스  · 버퍼 수신 · 전처리/특징 추출 · 분류 · �
 | 채널 / 형식 | Mono / 16-bit PCM (내부에서 -1.0~1.0 float) |
 | 입력 구간 | 1.5초 (길면 에너지 최대 구간을 자르고, 짧으면 0 패딩) |
 
-초기 개발은 FPGA 없이 WAV 파일 또는 PC 마이크로 진행한다. FPGA 통합 시에는 (1) PCM 샘플 전송 → (2) 통신 속도가 부족하면 특징값 전송 순으로 간다.
+초기 개발은 장치 없이 WAV 파일 또는 PC 마이크로 진행했다. 지금은 ESP32가 PCM 원본을 Wi-Fi(UDP)로 보내고 분류는 PC에서 한다(`ai/net_input.py`).
 
 ### 파이프라인
 
@@ -90,9 +90,10 @@ WAV/PCM → 길이 맞춤 → 피크 정규화 → MFCC(40) → mean·std + delt
 | `ai/net_input.py` | **Wi-Fi(UDP)로 장치가 보내는 PCM을 받아 분류하고 5바이트 결과를 장치에 회신** (장치 없이 시험 가능) |
 | `ai/device_test.py` | AI 없이 장치(ESP32 OLED)에 결과 패킷을 보내 화면 시험 |
 | `device/esp32_hearu/` | ESP32 펌웨어: INMP441 → UDP, 결과 → OLED ([docs/DEVICE_OLED.md](docs/DEVICE_OLED.md)) |
+| `streamlit_app.py`, `ai/cnn_lite.py`, `ai/export_cnn_numpy.py` | 웹 데모 + torch 없이 numpy로 CNN 추론 (`.pt` → `.npz` 변환·일치 검사) → [docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md) |
 | `shared/protocol.md` | 장치 ↔ PC 패킷 규격 (소리, 결과 5바이트, 하트비트) |
 | `ai/fake_device.py` | 가짜 장치: wav를 UDP로 실시간 전송하고 회신을 출력 (`net_input.py` 시험·패킷 형식 참고용) |
-| `ai/serial_bridge.py` | 분류 결과를 5바이트 패킷으로 UART(FPGA)에 전송 (pyserial, `--dry-run`으로 보드 없이 점검) |
+| `ai/serial_bridge.py` | 분류 결과를 5바이트 패킷으로 장치(USB 시리얼)에 전송 (pyserial, `--dry-run`으로 보드 없이 점검) |
 | `ai/fetch_public_data.py` | 공개 데이터셋(ESC-50)에서 knock·baby_cry·unknown 녹음 다운로드·변환 (비영리 라이선스, fire·doorbell·대화는 없음) |
 | `shared/labels.json` | 클래스·임계값 정의 |
 
@@ -196,14 +197,14 @@ python infer.py --mic          # 마이크 실시간 (1.5초 창, 0.5초 간격,
 }
 ```
 
-### UART 결과 메시지 (AI → FPGA)
+### 결과 메시지 (AI → 장치)
 
 ```
 RESULT,class_id,label,confidence(0~100),priority\n
 예) RESULT,3,DOORBELL,94,3
 ```
 
-위 텍스트는 로그·디버깅용이다. **FPGA(EPS23)로 실제 보내는 것은 `ai/serial_bridge.py`의 5바이트 고정 패킷**(제안안, FPGA 팀원 확인 필요)이다.
+위 텍스트는 로그·디버깅용이다. **장치로 실제 보내는 것은 5바이트 고정 패킷**(`shared/protocol.md`, Wi-Fi UDP 또는 USB 시리얼)이다.
 
 | 바이트 | 내용 |
 |---|---|
@@ -276,16 +277,16 @@ RESULT,class_id,label,confidence(0~100),priority\n
 - 동일 클래스는 5초 쿨다운 동안 하나의 이벤트로 묶는다. (`infer.py --mic`에 구현)
 - `UNKNOWN`은 기본적으로 진동 알림을 내지 않는다.
 - 아기 울음이 사용자 설정 OFF이면 기록·알림을 생략한다.
-- 연결 장애: AI 서버 실패 시 FPGA 임계값 기반 기본 경고 유지 / 앱 실패 시 서버에 기록 후 재연결 때 표시 / UART 오류는 재전송·오류 카운터 / WebSocket 종료 시 앱 자동 재연결.
+- 연결 장애: AI 서버 실패 시 장치 상단에 'AI --' 표시(하트비트 6초 없음) / 앱 실패 시 서버에 기록 후 재연결 때 표시 / UART 오류는 재전송·오류 카운터 / WebSocket 종료 시 앱 자동 재연결.
 
 ## 9. 개발 순서와 체크리스트
 
 | 단계 | 내용 |
 |---|---|
-| 1. 인터페이스 모의 | AI는 WAV로 가짜 결과 생성, 앱은 샘플 JSON으로 화면 구현, FPGA 없이 UART 송수신 테스트 |
+| 1. 인터페이스 모의 | AI는 WAV로 가짜 결과 생성, 앱은 샘플 JSON으로 화면 구현, 장치 없이 패킷 송수신 테스트 |
 | 2. 기준 모델 | 데이터 폴더·라벨 확정, MFCC + MLP 학습, 평가 리포트, 모델 저장/로드 ← **현재** |
 | 3. 실시간 추론 | PC 마이크 → 버퍼 추론 → 임계값·UNKNOWN 처리 → FastAPI·WebSocket 연결 |
-| 4. FPGA 통합 | UART로 PCM/특징값 수신, 결과 UART 반환, 알림 FSM과 class_id 확인 |
+| 4. 장치 통합 | ESP32에서 Wi-Fi로 PCM 수신, 결과 5바이트 회신, OLED 표시와 class_id 확인 |
 | 5. 검증·개선 | 클래스별 20회 이상 시연, 잡음·거리·문 닫힘 테스트, 실패 데이터 재학습, 지연·오경보 최적화 |
 
 **AI**
@@ -321,7 +322,6 @@ RESULT,class_id,label,confidence(0~100),priority\n
 - 개인 맞춤 소리 등록(녹음 UI, 업로드 API, 커스텀 라벨, 학습 방식)
 - 백그라운드 알림: WebSocket은 화면 꺼짐 시 끊기므로 Web Push(HTTPS) 필요. iOS는 홈 화면에 설치한 PWA만 가능
 - 앱 → 장치 `CONFIG` 명령 규격(LED 색·진동 패턴·야간 모드)
-- FPGA가 PCM 원본 / 특징값 중 무엇을 보낼지 (보드는 EPS23로 확정. UART 속도·핀·전송량은 보드 사양 기준으로 확인)
 - 위치 정보·다중 장치 지원
 - 오분류 피드백의 재학습 반영 방식
 
