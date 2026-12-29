@@ -13,8 +13,10 @@ import numpy as np
 from common import (CONFIRM, LABELS, MODEL_PATH, N_SAMPLES, ROOT, SR, UNKNOWN_ID, WEAK, extract,
                     load_wav)
 
-# 기본 모델 (있는 것 중 앞쪽): CNN(train_cnn.py) -> MLP 136차원(train_features.py) -> 예전 model.joblib
-DEFAULT_MODELS = [ROOT / "models" / "cnn_esp32.pt", ROOT / "models" / "esp32.joblib", MODEL_PATH]
+# 기본 모델 (있는 것 중 앞쪽): CNN(.pt, torch 필요) -> CNN(.npz, git에 포함·torch 불필요)
+#                            -> MLP 136차원(train_features.py) -> 예전 model.joblib
+DEFAULT_MODELS = [ROOT / "models" / "cnn_esp32.pt", ROOT / "models" / "cnn_esp32.npz",
+                  ROOT / "models" / "esp32.joblib", MODEL_PATH]
 _model = None
 _extract = extract
 
@@ -26,12 +28,17 @@ def load_model(name_or_path=None):
         path = next((p for p in DEFAULT_MODELS if p.exists()), MODEL_PATH)
     else:
         from pathlib import Path
-        cands = [ROOT / "models" / f"{name_or_path}{ext}" for ext in (".joblib", ".pt")]
+        cands = [ROOT / "models" / f"{name_or_path}{ext}" for ext in (".joblib", ".pt", ".npz")]
         path = next((p for p in cands if p.exists()), Path(name_or_path))
     if path.suffix == ".pt":                      # train_cnn.py 형식: 로그 멜 스펙트로그램 + CNN
         import cnn
         _model, _extract = cnn.load(path), cnn.logmel
         print(f"모델: {path.name} (CNN)")
+        return _model
+    if path.suffix == ".npz":                     # export_cnn_numpy.py 형식: 같은 CNN을 numpy로 (torch 없이)
+        import cnn_lite
+        _model, _extract = cnn_lite.load(path), cnn_lite.logmel
+        print(f"모델: {path.name} (CNN, numpy)")
         return _model
     obj = joblib.load(path)
     if isinstance(obj, dict):                     # train_features.py 형식: {"model": ..., "feature_names": ...}

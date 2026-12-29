@@ -7,4 +7,5 @@ joblib
 sounddevice
 pyserial
 av
-torch          # CNN(train_cnn.py, cnn.py). CPU 버전: pip install torch --index-url https://download.pytorch.org/whl/cpu
+# torch는 CNN을 '학습'할 때만 필요 (train_cnn.py, export_cnn_numpy.py). 실시간 감지는 models/cnn_esp32.npz로 torch 없이 동작.
+#   설치: pip install torch --index-url https://download.pytorch.org/whl/cpu
