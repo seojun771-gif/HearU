@@ -29,6 +29,8 @@ python simulate.py              # 8초마다 무작위 소리 (backend 폴더, �
 python simulate.py FIRE         # 화재 한 번
 ```
 
+> 소리 분류 모델은 저장소에 들어 있다(`ai/models/cnn_esp32.npz`). `git clone` 후 `pip install -r ai\requirements.txt`만 하면 되고 torch는 필요 없다(모델을 다시 학습할 때만 필요).
+
 앱 설정 화면의 **테스트 알림** 버튼으로도 시험할 수 있다. 폰에서는 브라우저 메뉴의 '홈 화면에 추가'로 앱처럼 설치한다.
 
 ## 화면
